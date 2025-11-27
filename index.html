@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteio Woca Week - Black Friday</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & BASE --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- COLORS (WOCA PALETTE) --- */
+        :root {
+            --woca-coral: #ee594a;
+            --woca-coral-dark: #e06141;
+            --woca-green: #64eeb8;
+            --tech-black: #0a0a0a;
+            --glow-coral: 0 0 10px #ee594a, 0 0 20px #ee594a;
+            --glow-green: 0 0 10px #64eeb8, 0 0 20px #64eeb8;
+        }
+
+        /* --- BACKGROUND FX (TECH NOIR) --- */
+        .bg-grid {
+            position: absolute;
+            width: 200vw;
+            height: 200vh;
+            background-image: 
+                linear-gradient(rgba(100, 238, 184, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100, 238, 184, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px);
+            z-index: -2;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0) translateZ(-200px); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px) translateZ(-200px); }
+        }
+
+        .scanlines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.2) 50%,
+                rgba(0,0,0,0.2)
+            );
+            background-size: 100% 4px;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* --- CONTAINER --- */
+        .card {
+            background: rgba(10, 10, 10, 0.85);
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 40px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            position: relative;
+            backdrop-filter: blur(10px);
+            border-top: 2px solid var(--woca-coral);
+            z-index: 5;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1 {
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            color: #fff;
+            text-shadow: var(--glow-coral);
+        }
+
+        .subtitle {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--woca-green);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
+
+        /* --- DISPLAY AREA --- */
+        .display-area {
+            /* Aumentado de 120px para min-height 260px para caber dois nomes confortavelmente */
+            min-height: 260px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            border: 1px dashed #333;
+            background: rgba(0,0,0,0.5);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            padding: 20px; /* Adicionado padding interno */
+        }
+
+        .rolling-text {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.8rem; /* Aumentado levemente */
+            color: #555;
+            opacity: 0.5;
+        }
+
+        .winner-box {
+            display: none;
+            flex-direction: column;
+            gap: 20px; /* Mais espaço entre os ganhadores */
+            width: 100%;
+        }
+
+        .winner-card {
+            background: linear-gradient(90deg, transparent, rgba(100, 238, 184, 0.1), transparent);
+            padding: 20px;
+            border-left: 4px solid var(--woca-green);
+            border-right: 4px solid var(--woca-green);
+            color: #fff;
+            font-size: 2.2rem; /* Aumentado */
+            font-weight: 700;
+            text-shadow: 0 0 10px var(--woca-green);
+            transform: scale(0.9);
+            animation: popIn 0.5s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            word-wrap: break-word; /* Previne quebra de layout com nomes longos */
+        }
+
+        @keyframes popIn {
+            to { transform: scale(1); }
+        }
+
+        /* --- BUTTON --- */
+        .btn-draw {
+            background: transparent;
+            color: var(--woca-coral);
+            border: 2px solid var(--woca-coral);
+            padding: 15px 40px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 2px;
+        }
+
+        .btn-draw:hover {
+            background: var(--woca-coral);
+            color: #fff;
+            box-shadow: var(--glow-coral);
+        }
+
+        .btn-draw:disabled {
+            border-color: #333;
+            color: #333;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* --- CONFETTI CANVAS --- */
+        #confetti-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* --- DECORATION --- */
+        .corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--woca-green);
+            opacity: 0.7;
+        }
+        .tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+        .tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+        .bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+        .br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="scanlines"></div>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="card">
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+
+        <h1>WOCA WEEK</h1>
+        <div class="subtitle">Sistema de Sorteio // Black Friday</div>
+
+        <div class="display-area" id="displayArea">
+            <div class="rolling-text" id="rollingText">AGUARDANDO COMANDO...</div>
+            
+            <div class="winner-box" id="winnerBox">
+                <div style="font-size: 0.9rem; color: #888; text-transform: uppercase; margin-bottom: 5px;">Vencedores selecionados:</div>
+                <div class="winner-card" id="winner1"></div>
+                <div class="winner-card" id="winner2" style="animation-delay: 0.3s;"></div>
+            </div>
+        </div>
+
+        <button class="btn-draw" id="btnDraw" onclick="startRaffle()">INICIAR SORTEIO</button>
+    </div>
+
+    <script>
+        // Lista de participantes (mantendo duplicatas para peso no sorteio)
+        const participants = [
+            "@eu_gabriel_first", 
+            "@eu_gabriel_first", 
+            "@eu_gabriel_first",
+            "@geomarcio19", 
+            "@geomarcio19",
+            "@antuer.leal", 
+            "@antuer.leal",
+            "@terra44tonin",
+            "@schlaepfersolar",
+            "@rickmantovani.br", 
+            "@rickmantovani.br",
+            "@marcelolimaa2"
+        ];
+
+        const btnDraw = document.getElementById('btnDraw');
+        const rollingText = document.getElementById('rollingText');
+        const winnerBox = document.getElementById('winnerBox');
+        const winner1El = document.getElementById('winner1');
+        const winner2El = document.getElementById('winner2');
+
+        // Função de Sorteio
+        function startRaffle() {
+            btnDraw.disabled = true;
+            btnDraw.innerText = "PROCESSANDO...";
+            winnerBox.style.display = 'none';
+            rollingText.style.display = 'block';
+            rollingText.style.color = '#ee594a';
+            rollingText.style.textShadow = '0 0 5px #ee594a';
+
+            let duration = 3000; // 3 segundos de animação
+            let intervalSpeed = 50;
+            let startTime = Date.now();
+
+            // Efeito visual de "embaralhar"
+            let shuffleInterval = setInterval(() => {
+                const randomName = participants[Math.floor(Math.random() * participants.length)];
+                rollingText.innerText = randomName.toUpperCase();
+                
+                // Texto glitch (caracteres aleatórios as vezes)
+                if(Math.random() > 0.7) {
+                    rollingText.innerText = generateGlitch(randomName);
+                }
+
+            }, intervalSpeed);
+
+            // Finalizar sorteio
+            setTimeout(() => {
+                clearInterval(shuffleInterval);
+                selectWinners();
+            }, duration);
+        }
+
+        function generateGlitch(text) {
+            const chars = '!@#$%^&*<>[]{}';
+            return text.split('').map(char => Math.random() > 0.8 ? chars[Math.floor(Math.random() * chars.length)] : char).join('');
+        }
+
+        function selectWinners() {
+            // Sorteia 2 índices aleatórios
+            // Nota: Se a pessoa tem 3 entradas, ela tem 3 chances.
+            // Vou garantir que não saia a MESMA entrada (índice) duas vezes, 
+            // mas se a pessoa tem nomes duplicados, ela pode ganhar duas vezes se a sorte permitir.
+            
+            // Criar cópia do array para manipular indices
+            let indices = participants.map((_, i) => i);
+            
+            // Embaralhar indices (Fisher-Yates)
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+
+            // Pegar os dois primeiros
+            const winnerA = participants[indices[0]];
+            const winnerB = participants[indices[1]];
+
+            displayWinners(winnerA, winnerB);
+        }
+
+        function displayWinners(w1, w2) {
+            rollingText.style.display = 'none';
+            winnerBox.style.display = 'flex';
+            
+            winner1El.innerText = w1;
+            winner2El.innerText = w2;
+
+            btnDraw.innerText = "SORTEIO CONCLUÍDO";
+            btnDraw.style.borderColor = "#64eeb8";
+            btnDraw.style.color = "#64eeb8";
+            
+            startConfetti();
+        }
+
+        // --- CONFETTI SYSTEM (Simple implementation) ---
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function startConfetti() {
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 15,
+                    vy: (Math.random() - 0.5) * 15 - 5,
+                    color: Math.random() > 0.5 ? '#ee594a' : '#64eeb8',
+                    size: Math.random() * 5 + 2,
+                    life: 100
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.2; // Gravity
+                p.life--;
+                
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life / 100;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+
+                if (p.life <= 0) particles.splice(index, 1);
+            });
+
+            if (particles.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            }
+        }
+    </script>
+</body>
+</html>
